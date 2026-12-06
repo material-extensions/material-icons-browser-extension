@@ -41,6 +41,42 @@ export default function github(): Provider {
     },
     canSelfHost: true,
     isCustom: false,
+    getRepositorySettingsUrlGroups: (href) => {
+      const url = new URL(href);
+      const segments = url.pathname.split('/').filter(Boolean);
+      if (segments.length < 2) return [];
+
+      const repository = `${segments[0]}/${segments[1]}`;
+      let remaining = segments.slice(2);
+      let pathSegments = remaining;
+      if (['tree', 'blob'].includes(remaining[0] ?? '')) {
+        remaining = remaining.slice(1);
+        if (remaining[0] && !remaining[0].includes('.')) {
+          remaining = remaining.slice(1);
+        }
+        if (['tree', 'blob'].includes(remaining[0] ?? '')) {
+          remaining = remaining.slice(1);
+        }
+        pathSegments = remaining;
+      } else if (!remaining[0]?.includes('.') && remaining.length > 1) {
+        pathSegments = remaining.slice(1);
+      }
+
+      const directories: string[] = [];
+      for (let index = pathSegments.length; index > 0; index -= 1) {
+        directories.push(pathSegments.slice(0, index).join('/'));
+      }
+      directories.push('');
+
+      return directories.map((directory) =>
+        ['HEAD', 'main', 'master'].map(
+          (ref) =>
+            `https://raw.githubusercontent.com/${repository}/${ref}/${
+              directory ? `${directory}/` : ''
+            }.vscode/settings.json`
+        )
+      );
+    },
     getIsLightTheme: () => {
       const colorMode = document
         .querySelector('html')

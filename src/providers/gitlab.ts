@@ -37,6 +37,45 @@ export default function gitlab(): Provider {
     },
     canSelfHost: true,
     isCustom: false,
+    getRepositorySettingsUrlGroups: (href) => {
+      const url = new URL(href);
+      const segments = url.pathname.split('/').filter(Boolean);
+      const dashIndex = segments.indexOf('-');
+      if (dashIndex < 2) return [];
+
+      const repository = segments.slice(0, dashIndex).join('/');
+      let remaining = segments.slice(dashIndex + 1);
+      if (['tree', 'blob'].includes(remaining[0])) {
+        remaining = remaining.slice(1);
+        const nextView = remaining.find((segment) =>
+          ['tree', 'blob'].includes(segment)
+        );
+        if (nextView) {
+          remaining = remaining.slice(remaining.indexOf(nextView) + 1);
+        } else if (remaining[0] && !remaining[0].includes('.')) {
+          remaining = remaining.slice(1);
+        }
+      }
+
+      const pathSegments = remaining;
+
+      const directories: string[] = [];
+      for (let index = pathSegments.length; index > 0; index -= 1) {
+        directories.push(pathSegments.slice(0, index).join('/'));
+      }
+      directories.push('');
+
+      return directories.map((directory) => {
+        const filePath = directory
+          ? `${directory}/.vscode/settings.json`
+          : '.vscode/settings.json';
+        return [
+          `https://gitlab.com/api/v4/projects/${encodeURIComponent(
+            repository
+          )}/repository/files/${encodeURIComponent(filePath)}/raw?ref=HEAD`,
+        ];
+      });
+    },
     getIsLightTheme: () =>
       !document.querySelector('body')?.classList.contains('gl-dark'),
     getIsDirectory: ({ icon }) =>

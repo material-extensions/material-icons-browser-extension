@@ -3,6 +3,10 @@ import { ensureContentScriptRegisteredForTab } from '@/lib/content-script-regist
 import { getExtensionOriginPattern } from '@/lib/url-patterns';
 
 export function checkAccess(tab: Browser.Tabs.Tab) {
+  if (!tab.url || !/^https?:\/\//i.test(tab.url)) {
+    return Promise.resolve(false);
+  }
+
   const perm = {
     permissions: ['activeTab'],
     origins: [getExtensionOriginPattern(tab.url ?? '')],
@@ -20,6 +24,10 @@ export function checkAccess(tab: Browser.Tabs.Tab) {
 }
 
 export function requestAccess(tab: Browser.Tabs.Tab) {
+  if (!tab.url || !/^https?:\/\//i.test(tab.url)) {
+    return Promise.resolve(false);
+  }
+
   const perm: Browser.Permissions.Permissions = {
     permissions: ['activeTab'],
     origins: [getExtensionOriginPattern(tab.url ?? '')],

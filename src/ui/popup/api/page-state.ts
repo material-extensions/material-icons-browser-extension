@@ -9,15 +9,15 @@ export enum PageState {
   HasAccess,
 }
 
-export const checkPageState = async (tab: Browser.Tabs.Tab) => {
-  const domain = new URL(tab.url ?? '').host;
-  const supported = await isPageSupported(domain);
-  if (supported) return PageState.Supported;
-
-  // we are in some internal browser page, not supported.
-  if (tab.url && !tab.url.startsWith('http')) {
+export const checkPageState = async (tab?: Browser.Tabs.Tab) => {
+  const pageUrl = tab?.url;
+  if (!pageUrl || !/^https?:\/\//i.test(pageUrl)) {
     return PageState.NotSupported;
   }
+
+  const domain = new URL(pageUrl).host;
+  const supported = await isPageSupported(domain);
+  if (supported) return PageState.Supported;
 
   const access = await checkAccess(tab);
   if (access === false) {

@@ -22,7 +22,11 @@ export function getCurrentTab() {
 
 export function getDomainFromCurrentTab() {
   return getCurrentTab().then((tab) => {
-    const url = new URL(tab.url ?? '');
-    return url.hostname;
+    const pageUrl = tab?.url;
+    if (!pageUrl || !/^https?:\/\//i.test(pageUrl)) {
+      return '';
+    }
+
+    return new URL(pageUrl).hostname;
   });
 }

@@ -24,6 +24,22 @@ Material Icons for GitHub is a browser Extension that enhances repositories file
 
 Based and dependent on the popular [Material Icon Theme](https://github.com/material-extensions/vscode-material-icon-theme) extension for Visual Studio Code. All icons and file assignments on this project are pulled directly from that project, so any praise or design issues should be raised on the original repository.
 
+On GitHub and GitLab, the extension also reads `.vscode/settings.json` from the current repository. The following Material Icon Theme settings are supported:
+
+```json
+{
+  "material-icon-theme.activeIconPack": "vue",
+  "material-icon-theme.folders.associations": {},
+  "material-icon-theme.files.associations": {}
+}
+```
+
+Repository settings apply only to that repository. File and folder associations are
+merged with the extension settings; bindings configured for the current domain win
+over repository bindings, which in turn win over the global defaults.
+Comments and trailing commas are supported, and settings files found closer to the
+current directory are merged on top of the repository root settings.
+
 ### Safari (macOS)
 
 There is no App Store release yet, but you can build and install it yourself with Xcode, Node.js 24.15+ and a free Apple account.
