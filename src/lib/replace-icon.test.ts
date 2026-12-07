@@ -391,6 +391,74 @@ describe('replaceIconInRow', () => {
     expect(provider.replaceIcon).not.toHaveBeenCalled();
   });
 
+  it('should take over an icon rendered by another extension', () => {
+    const provider = createMockProvider();
+    const manifest = createMockManifest();
+
+    document.body.innerHTML = `
+      <div class="row">
+        <span class="filename">index.ts</span>
+        <svg
+          class="icon"
+          data-material-icons-extension="icon"
+          style="background-image: url('chrome-extension://other-id/folder.svg')"
+        ></svg>
+      </div>
+    `;
+    const row = document.querySelector('.row') as HTMLElement;
+
+    replaceIconInRow(row, provider, manifest);
+
+    expect(provider.replaceIcon).toHaveBeenCalledTimes(1);
+    const newIcon = (provider.replaceIcon as ReturnType<typeof vi.fn>).mock
+      .calls[0][1] as HTMLElement;
+    expect(newIcon.getAttribute('data-material-icons-extension-iconname')).toBe(
+      'typescript.svg'
+    );
+  });
+
+  it('should not take over an icon rendered by this extension', () => {
+    const provider = createMockProvider();
+    const manifest = createMockManifest();
+
+    document.body.innerHTML = `
+      <div class="row">
+        <span class="filename">index.ts</span>
+        <svg
+          class="icon"
+          data-material-icons-extension="icon"
+          style="background-image: url('chrome-extension://test-id/typescript.svg')"
+        ></svg>
+      </div>
+    `;
+    const row = document.querySelector('.row') as HTMLElement;
+
+    replaceIconInRow(row, provider, manifest);
+
+    expect(provider.replaceIcon).not.toHaveBeenCalled();
+  });
+
+  it('should take over a foreign icon referenced through src', () => {
+    const provider = createMockProvider();
+    const manifest = createMockManifest();
+
+    document.body.innerHTML = `
+      <div class="row">
+        <span class="filename">index.ts</span>
+        <img
+          class="icon"
+          data-material-icons-extension="icon"
+          src="chrome-extension://other-id/typescript.svg"
+        />
+      </div>
+    `;
+    const row = document.querySelector('.row') as HTMLElement;
+
+    replaceIconInRow(row, provider, manifest);
+
+    expect(provider.replaceIcon).toHaveBeenCalledTimes(1);
+  });
+
   it('should not process a row without a filename', () => {
     const provider = createMockProvider();
     const manifest = createMockManifest();

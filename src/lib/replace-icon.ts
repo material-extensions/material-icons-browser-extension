@@ -6,6 +6,19 @@ import { decorateGenericIcon } from './folder-color';
 import { FolderTheme } from './folder-theme';
 
 const iconsListTyped = iconsList as Record<string, string>;
+const extensionBaseUrl = Browser.runtime.getURL('');
+const extensionOrigin = extensionBaseUrl.replace(/\/$/, '');
+const extensionUrlPattern = /(?:chrome|moz|safari-web)-extension:\/\/[^/"']+/i;
+
+function isForeignIcon(iconEl: HTMLElement): boolean {
+  const references = [
+    iconEl.getAttribute('src') ?? '',
+    iconEl.style.backgroundImage,
+    iconEl.style.background,
+  ].join(' ');
+  const matchedOrigin = references.match(extensionUrlPattern)?.[0];
+  return Boolean(matchedOrigin && matchedOrigin !== extensionOrigin);
+}
 
 export function replaceIconInRow(
   itemRow: HTMLElement,
@@ -30,7 +43,12 @@ export function replaceIconInRow(
   const iconEl = itemRow.querySelector(
     provider.selectors.icon
   ) as HTMLElement | null;
-  if (iconEl?.getAttribute('data-material-icons-extension')) return;
+  if (
+    iconEl?.getAttribute('data-material-icons-extension') &&
+    !isForeignIcon(iconEl)
+  ) {
+    return;
+  }
 
   if (!iconEl) return;
 

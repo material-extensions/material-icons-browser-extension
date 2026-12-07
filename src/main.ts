@@ -4,6 +4,7 @@ import { initIconSizes } from './lib/icon-sizes';
 import { getResolvedPageConfig } from './lib/page-config';
 import { setExtensionProvider, setExtensionStatus } from './lib/page-status';
 import { observePage, replaceAllIcons } from './lib/replace-icons';
+import { detectCurrentPageVscodeSettings } from './lib/repository-settings';
 import { addConfigChangeListener } from './lib/user-config';
 import { Provider } from './models';
 import { getGitProvider } from './providers';
@@ -29,7 +30,12 @@ const init = async () => {
 
     setExtensionProvider(provider.name);
 
-    const config = await getResolvedPageConfig();
+    const vscodeSettingsSource =
+      await detectCurrentPageVscodeSettings(provider);
+    const config = await getResolvedPageConfig(
+      window.location.hostname,
+      vscodeSettingsSource
+    );
 
     if (!config.enabled) {
       setExtensionStatus('disabled');

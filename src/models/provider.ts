@@ -3,6 +3,13 @@ import { ProviderCustomMapping } from './providerCustomMapping';
 export type Provider = {
   name: string;
   domains: { host: string; test: RegExp }[];
+  /**
+   * Candidate URLs that serve the repository's `.vscode/settings.json`,
+   * grouped per file location and ordered from the current directory up to the
+   * repository root. Each group lists alternative URLs for the same file (for
+   * example different refs); the first readable URL of a group wins.
+   */
+  getRepositorySettingsUrlGroups?: (href: string) => string[][];
   selectors: {
     filename: string;
     icon: string;
