@@ -1,5 +1,28 @@
 # Changelog
 
+## v1.19.0
+
+[compare changes](https://github.com/material-extensions/material-icons-browser-extension/compare/v1.18.0...v1.19.0)
+
+### 🚀 Enhancements
+
+- Add cnb.cool provider ([#156](https://github.com/material-extensions/material-icons-browser-extension/pull/156))
+- Improve bitbucket support ([#165](https://github.com/material-extensions/material-icons-browser-extension/pull/165))
+
+### 🩹 Fixes
+
+- Resolve npm vulnerabilities ([4868743](https://github.com/material-extensions/material-icons-browser-extension/commit/4868743))
+- **ci:** Update workflow file with client-id ([e372e03](https://github.com/material-extensions/material-icons-browser-extension/commit/e372e03))
+
+### 🏡 Chore
+
+- Change app-id to client-id in release workflow ([692fb36](https://github.com/material-extensions/material-icons-browser-extension/commit/692fb36))
+
+### ❤️ Contributors
+
+- Philipp Kief ([@PKief](https://github.com/PKief))
+- Mutsumi ([@BabyLy233](https://github.com/BabyLy233))
+
 ## v1.18.0
 
 [compare changes](https://github.com/material-extensions/material-icons-browser-extension/compare/v1.17.1...v1.18.0)
