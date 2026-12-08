@@ -28,6 +28,7 @@ vi.mock('../icon-list.json', () => ({
     git: 'git.svg',
     'folder-github': 'folder-github.svg',
     'folder-github-open': 'folder-github-open.svg',
+    'folder-gh-workflows': 'folder-gh-workflows.svg',
     'folder-node': 'folder-node.svg',
     'folder-node-open': 'folder-node-open.svg',
   },
@@ -353,6 +354,51 @@ describe('GitHub provider - DOM snapshots', () => {
       replaceIconInRow(row, provider, manifest);
 
       expect(row.innerHTML).toMatchSnapshot();
+    });
+  });
+
+  describe('compacted folders', () => {
+    function replaceCompactedRow(parent: string, child: string) {
+      document.body.innerHTML = `
+        <div class="react-directory-filename-column">
+          <svg data-component="Octicon" aria-hidden="true" focusable="false"
+            class="octicon octicon-file-directory-fill icon-directory" viewBox="0 0 16 16"
+            width="16" height="16" fill="currentColor" display="inline-block"
+            overflow="visible" style="vertical-align: text-bottom;">
+            <path d="M1.75 1A1.75..."></path>
+          </svg>
+          <div class="overflow-hidden"><div class="react-directory-filename-cell"><div class="react-directory-truncate">
+            <a title="This path skips through empty directories"
+              aria-label="${parent}/${child}, (Directory)" class="Link--primary"
+              href="/owner/repo/tree/main/${parent}/${child}"><span
+              class="react-directory-default-color" data-testid="path-name-segment">${parent}/</span><span
+              class="" data-testid="path-name-segment">${child}</span></a>
+          </div></div></div>
+        </div>
+      `;
+
+      const row = document.querySelector(
+        '.react-directory-filename-column'
+      ) as HTMLElement;
+      replaceIconInRow(row, provider, manifest);
+      return row.querySelector('svg') as SVGElement;
+    }
+
+    it('uses the parent folder icon for a row that skips empty directories', () => {
+      const icon = replaceCompactedRow('.github', 'ISSUE_TEMPLATE');
+
+      expect(icon.getAttribute('data-material-icons-extension-iconname')).toBe(
+        'folder-github.svg'
+      );
+      expect(icon.style.backgroundImage).toContain('folder-github.svg');
+    });
+
+    it('keeps the workflows icon for .github/workflows', () => {
+      const icon = replaceCompactedRow('.github', 'workflows');
+
+      expect(icon.getAttribute('data-material-icons-extension-iconname')).toBe(
+        'folder-gh-workflows.svg'
+      );
     });
   });
 });
