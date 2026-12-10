@@ -15,17 +15,19 @@ export function replaceIconInRow(
   fileColor?: string,
   folderTheme: FolderTheme = 'specific'
 ): void {
-  let fileName = itemRow
-    .querySelector(provider.selectors.filename)
-    ?.textContent // get the last folder for the icon
-    ?.split('/')
-    .reverse()[0]
+  // The text can be a path: a compacted folder row such as
+  // `.github/ISSUE_TEMPLATE`, or a file in search results.
+  const pathSegments = (
+    itemRow.querySelector(provider.selectors.filename)?.textContent ?? ''
+  )
+    .split('/')
     // when using textContent, it can add multiple types of whitespace,
     // using regex to replace them with a single space,
     // can be used later to transform the filename
-    .replace(/\s+/g, ' ')
-    .trim();
+    .map((segment) => segment.replace(/\s+/g, ' ').trim());
+  let fileName = pathSegments.pop();
   if (!fileName) return;
+  const parentFolderNames = pathSegments.filter(Boolean);
 
   const iconEl = itemRow.querySelector(
     provider.selectors.icon
@@ -39,6 +41,7 @@ export function replaceIconInRow(
   replaceIcon(
     iconEl,
     fileName,
+    parentFolderNames,
     itemRow,
     provider,
     manifest,
@@ -51,6 +54,7 @@ export function replaceIconInRow(
 function replaceIcon(
   iconEl: HTMLElement,
   fileName: string,
+  parentFolderNames: string[],
   itemRow: HTMLElement,
   provider: Provider,
   manifest: Manifest,
@@ -73,18 +77,27 @@ function replaceIcon(
     }
   }
 
-  const lowerFileName = fileName.toLowerCase();
+  // A compacted row stands for several folders: when the deepest one has no
+  // icon of its own, look the icon up by the nearest parent that has one.
+  const iconFileName =
+    isDir && !customIconName && !isSubmodule && !isSymlink
+      ? (findDeepestIconFolder([...parentFolderNames, fileName], manifest) ??
+        fileName)
+      : fileName;
+
+  const lowerFileName = iconFileName.toLowerCase();
   const fileExtensions: string[] = [];
-  if (fileName.length <= 255) {
-    for (let i = 0; i < fileName.length; i += 1) {
-      if (fileName[i] === '.') fileExtensions.push(lowerFileName.slice(i + 1));
+  if (iconFileName.length <= 255) {
+    for (let i = 0; i < iconFileName.length; i += 1) {
+      if (iconFileName[i] === '.')
+        fileExtensions.push(lowerFileName.slice(i + 1));
     }
   }
 
   let iconName = customIconName;
   if (!iconName) {
     iconName = lookForMatch(
-      fileName,
+      iconFileName,
       lowerFileName,
       fileExtensions,
       isDir,
@@ -98,7 +111,7 @@ function replaceIcon(
   if (isLightTheme) {
     iconName = lookForLightMatch(
       iconName,
-      fileName,
+      iconFileName,
       fileExtensions,
       isDir,
       manifest
@@ -109,10 +122,9 @@ function replaceIcon(
   const isExpanded =
     isDir && provider.getIsExpanded?.({ row: itemRow, icon: iconEl });
   if (isExpanded) {
-    const lowerFN = fileName.toLowerCase();
     const expandedName =
-      manifest.folderNamesExpanded?.[fileName] ??
-      manifest.folderNamesExpanded?.[lowerFN] ??
+      manifest.folderNamesExpanded?.[iconFileName] ??
+      manifest.folderNamesExpanded?.[lowerFileName] ??
       `${iconName}-open`;
     iconName = expandedName;
   }
@@ -217,6 +229,21 @@ function getIconDataUrl(iconName: string): Promise<string | undefined> {
     dataUrls.set(iconName, url);
   }
   return url;
+}
+
+function findDeepestIconFolder(
+  folderNames: string[],
+  manifest: Manifest
+): string | undefined {
+  for (let i = folderNames.length - 1; i >= 0; i -= 1) {
+    const name = folderNames[i];
+    if (
+      manifest.folderNames?.[name] ||
+      manifest.folderNames?.[name.toLowerCase()]
+    )
+      return name;
+  }
+  return undefined;
 }
 
 function lookForMatch(
