@@ -843,6 +843,87 @@ describe('replaceIconInRow - edge cases', () => {
   });
 });
 
+describe('replaceIconInRow - compacted folders', () => {
+  beforeEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  function replaceRow(text: string, overrides: Partial<Provider> = {}) {
+    const provider = createMockProvider({
+      getIsDirectory: () => true,
+      ...overrides,
+    });
+    document.body.innerHTML = `
+      <div class="row">
+        <span class="filename">${text}</span>
+        <svg class="icon"></svg>
+      </div>
+    `;
+    replaceIconInRow(
+      document.querySelector('.row') as HTMLElement,
+      provider,
+      createMockManifest(),
+      '#ff0000'
+    );
+    expect(provider.replaceIcon).toHaveBeenCalledTimes(1);
+    return (provider.replaceIcon as ReturnType<typeof vi.fn>).mock
+      .calls[0][1] as HTMLElement;
+  }
+
+  it('uses the parent folder icon when the deepest folder has none', () => {
+    const newIcon = replaceRow('.github/ISSUE_TEMPLATE');
+
+    expect(newIcon.getAttribute('data-material-icons-extension-iconname')).toBe(
+      'folder-github.svg'
+    );
+    expect(newIcon.getAttribute('data-material-icons-extension-filename')).toBe(
+      'ISSUE_TEMPLATE'
+    );
+    expect(
+      newIcon.hasAttribute('data-material-icons-extension-generic-folder')
+    ).toBe(false);
+  });
+
+  it('prefers the deepest folder that has an icon', () => {
+    const newIcon = replaceRow('.github/src/unknown');
+
+    expect(newIcon.getAttribute('data-material-icons-extension-iconname')).toBe(
+      'folder-src.svg'
+    );
+  });
+
+  it('uses the expanded icon of the parent folder', () => {
+    const newIcon = replaceRow('.github/ISSUE_TEMPLATE', {
+      getIsExpanded: () => true,
+    });
+
+    expect(newIcon.getAttribute('data-material-icons-extension-iconname')).toBe(
+      'folder-github-open.svg'
+    );
+  });
+
+  it('falls back to the colored generic folder when no folder has an icon', () => {
+    const newIcon = replaceRow('docs/references');
+
+    expect(newIcon.getAttribute('data-material-icons-extension-iconname')).toBe(
+      'folder.svg'
+    );
+    expect(
+      newIcon.hasAttribute('data-material-icons-extension-generic-folder')
+    ).toBe(true);
+  });
+
+  it('does not use parent folder icons for files', () => {
+    const newIcon = replaceRow('.github/unknown.xyz', {
+      getIsDirectory: () => false,
+    });
+
+    expect(newIcon.getAttribute('data-material-icons-extension-iconname')).toBe(
+      'file.svg'
+    );
+  });
+});
+
 describe('replaceElementWithIcon', () => {
   it('should create an img element with correct attributes and call provider.replaceIcon', () => {
     const provider = createMockProvider();
