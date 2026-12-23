@@ -10,10 +10,18 @@ export default function forgejo(): Provider {
       },
     ],
     selectors: {
-      // Primary Forgejo structure + a fallback for older Gitea-like markup
-      row: '#repo-files-table .entry, #repo-files-table .repo-file-item',
-      filename: '.name a, .repo-file-cell.name a',
-      icon: '.name svg, .repo-file-cell.name svg',
+      // Primary Forgejo structure + a fallback for older Gitea-like markup,
+      // and the file tree of a pull request's "Files changed" tab
+      row: `#repo-files-table .entry, #repo-files-table .repo-file-item,
+        .diff-file-tree-items .item-file,
+        .diff-file-tree-items .item-directory`,
+      filename: `.name a, .repo-file-cell.name a,
+        .item-file > .gt-ellipsis, .item-directory > .gt-ellipsis`,
+      // In the diff tree, a file's last svg is the change type and a folder's
+      // first svg is the chevron: neither may be replaced
+      icon: `.name svg, .repo-file-cell.name svg,
+        .item-file > svg:first-child,
+        .item-directory > svg.octicon-file-directory-fill`,
       // Element by which to detect if the tested domain is Forgejo.
       detect:
         'html[data-theme^="forgejo"], link[href*="theme-forgejo"], meta[name="keywords"][content*="forgejo"]',

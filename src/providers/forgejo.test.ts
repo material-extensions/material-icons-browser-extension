@@ -1,5 +1,23 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { observePage } from '../lib/replace-icons';
 import forgejo from './forgejo';
+
+vi.mock('webextension-polyfill', () => ({
+  default: {
+    runtime: {
+      getURL: (name: string) => `chrome-extension://test-id/${name}`,
+    },
+  },
+}));
+
+vi.mock('../icon-list.json', () => ({
+  default: {
+    file: 'file.svg',
+    folder: 'folder.svg',
+    'folder-src': 'folder-src.svg',
+    typescript: 'typescript.svg',
+  },
+}));
 
 describe('Forgejo provider', () => {
   const provider = forgejo();
@@ -78,6 +96,57 @@ describe('Forgejo provider', () => {
       document.body.innerHTML = '<svg class="octicon-file"></svg>';
       const icon = document.querySelector('svg') as unknown as HTMLElement;
       expect(provider.getIsSymlink({ row: document.body, icon })).toBe(false);
+    });
+  });
+
+  describe('pull request diff file tree', () => {
+    const iconName = 'data-material-icons-extension-iconname';
+
+    beforeEach(() => {
+      document.body.innerHTML = `
+        <div class="diff-file-tree-items">
+          <div class="item-directory" title="src">
+            <svg class="svg octicon-chevron-down"></svg>
+            <svg class="svg text primary octicon-file-directory-fill"></svg>
+            <span class="gt-ellipsis">src</span>
+          </div>
+          <div class="sub-items">
+            <a class="item-file" title="index.ts">
+              <svg class="svg octicon-file"></svg>
+              <span class="gt-ellipsis tw-flex-1">index.ts</span>
+              <svg class="svg octicon-diff-modified text yellow"></svg>
+            </a>
+          </div>
+        </div>
+      `;
+    });
+
+    it('should replace only the file and folder icons', () => {
+      observePage(forgejo(), 'react');
+
+      const directory = document.querySelector('.item-directory') as Element;
+      const file = document.querySelector('.item-file') as Element;
+      expect(directory.children[1].getAttribute(iconName)).toBe(
+        'folder-src.svg'
+      );
+      expect(file.firstElementChild?.getAttribute(iconName)).toBe(
+        'typescript.svg'
+      );
+      expect(directory.querySelector('.octicon-chevron-down')?.tagName).toBe(
+        'svg'
+      );
+      expect(file.querySelector('.octicon-diff-modified')?.tagName).toBe('svg');
+    });
+
+    it('should leave the change type icon alone when a row changes', async () => {
+      observePage(forgejo(), 'react');
+
+      const file = document.querySelector('.item-file') as Element;
+      file.classList.add('selected');
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      expect(file.querySelector('.octicon-diff-modified')?.tagName).toBe('svg');
+      expect(file.querySelectorAll(`[${iconName}]`)).toHaveLength(1);
     });
   });
 
