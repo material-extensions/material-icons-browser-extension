@@ -243,7 +243,7 @@ describe('Bitbucket provider', () => {
         provider.replaceIcon(icon, replacement);
 
         if (label.startsWith('Directory,')) {
-          expect(tile.style.background).toBe('transparent');
+          expect(tile.style.backgroundColor).toBe('transparent');
           expect(tile.style.boxShadow).toBe('none');
           expect(tile.style.borderRadius).toBe('0px');
         } else {

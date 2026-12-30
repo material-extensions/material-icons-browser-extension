@@ -1,9 +1,5 @@
 export type IconReplacementStatus =
-  | 'loading'
-  | 'active'
-  | 'disabled'
-  | 'unsupported'
-  | 'error';
+  'loading' | 'active' | 'disabled' | 'unsupported' | 'error';
 
 const STATUS_ATTRIBUTE = 'data-material-icons-extension-status';
 const PROVIDER_ATTRIBUTE = 'data-material-icons-extension-provider';
