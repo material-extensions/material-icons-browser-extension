@@ -1,5 +1,22 @@
 # Changelog
 
+## v1.19.1
+
+[compare changes](https://github.com/material-extensions/material-icons-browser-extension/compare/v1.19.0...v1.19.1)
+
+### 🩹 Fixes
+
+- **ui:** Mark the header logo as decorative with an empty alt ([#170](https://github.com/material-extensions/material-icons-browser-extension/pull/170))
+- Replace icons in the Forgejo pull request file tree ([#173](https://github.com/material-extensions/material-icons-browser-extension/pull/173))
+- Improve build setup ([c5f9fdd](https://github.com/material-extensions/material-icons-browser-extension/commit/c5f9fdd))
+- **ci:** Remove pr closed workflow ([969e5b3](https://github.com/material-extensions/material-icons-browser-extension/commit/969e5b3))
+
+### ❤️ Contributors
+
+- Philipp Kief ([@PKief](https://github.com/PKief))
+- Rami Abdelrazzaq ([@RamiNoodle733](https://github.com/RamiNoodle733))
+- Ofri Peretz
+
 ## v1.19.0
 
 [compare changes](https://github.com/material-extensions/material-icons-browser-extension/compare/v1.18.0...v1.19.0)
